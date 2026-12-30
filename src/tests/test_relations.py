@@ -518,8 +518,18 @@ def test_injected_embedder_takes_priority_over_public_api(monkeypatch, mocker):
 
 
 def test_embed_missing_public_api_fails_soft(monkeypatch):
+    import llm_dojo_scoring
+
+    import observability.scoring_wiring  # noqa: F401 (wire first, so only embed_texts is missing below)
+
+    def missing(name):
+        raise AttributeError(name)
+
     monkeypatch.setenv("MAILROOM_RELATIONS_EMBEDDINGS", "1")
-    monkeypatch.delattr("llm_dojo_scoring.embed_texts")
+    # The dojo resolves its public names lazily: deleting one alone brings it straight back.
+    monkeypatch.delattr(llm_dojo_scoring, "embed_texts", raising=False)
+    monkeypatch.setattr(llm_dojo_scoring, "__getattr__", missing)
+    assert not hasattr(llm_dojo_scoring, "embed_texts")
     assert P._embed(["text"]) is None
 
 

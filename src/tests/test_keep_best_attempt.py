@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 
+import httpx
 import pytest
 from langgraph.checkpoint.memory import MemorySaver
 
@@ -248,7 +249,7 @@ def test_a_transient_failure_records_no_attempt(monkeypatch):
     import openai
 
     def boom(*a, **k):
-        raise openai.APIConnectionError(request=None)
+        raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
     monkeypatch.setattr(bg, "_extract_contracts", boom)
     assert "extraction_attempt_history" not in bg.extract_node(_base_state())

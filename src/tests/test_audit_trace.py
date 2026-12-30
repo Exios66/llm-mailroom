@@ -7,6 +7,7 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+import httpx
 import openai
 import pytest
 from langgraph.checkpoint.memory import MemorySaver
@@ -160,7 +161,7 @@ def test_attempt_ids_follow_retry_counters(run_graph):
     from audit.trace import attempt_id_for
 
     success = deepcopy(run_graph.sorter.return_value)
-    run_graph.sorter.side_effect = [openai.APIConnectionError(request=None), success]
+    run_graph.sorter.side_effect = [openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid")), success]
     order, final = run_graph()
     assert order[:3] == ["intake", "classify", "classify"]
     intake, first, second, extract = final["audit_trace"][:4]

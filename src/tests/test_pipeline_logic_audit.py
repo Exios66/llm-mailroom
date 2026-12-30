@@ -6,6 +6,7 @@ review_decision="approved" skipping Boss adjudication, reporter crashes after
 a successful extract, and hard failures in retry_classify crashing to failed.
 """
 
+import httpx
 import openai
 
 from graph import build_graph as bg
@@ -92,7 +93,7 @@ class TestRetryNodeTransientCounters:
     def test_retry_classify_writes_own_counter_and_router_self_loops(self, monkeypatch):
         monkeypatch.setattr(
             "agents.sorter.SorterAgent.classify_json",
-            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=None)),
+            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))),
         )
         updates = bg.retry_classify_node(
             {"doc_id": "d1", "doc_text": "text", "classification_attempts": 1, "doc_type": "contract"}
@@ -105,7 +106,7 @@ class TestRetryNodeTransientCounters:
 
     def test_retry_extract_writes_own_counter_and_router_self_loops(self, monkeypatch):
         def _boom(*a, **k):
-            raise openai.APIConnectionError(request=None)
+            raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
         monkeypatch.setattr(bg, "_build_specialist_dispatch", lambda: {"contract": _boom})
         updates = bg.retry_extract_node(

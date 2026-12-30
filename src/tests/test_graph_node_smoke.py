@@ -19,6 +19,7 @@ retryable, per ``llm.retry.is_transient_error``). All storage/audit/catalog
 writes are best-effort, so the tests are hermetic.
 """
 
+import httpx
 import openai
 import pytest
 from langgraph.errors import GraphInterrupt
@@ -100,7 +101,7 @@ class TestClassifyNode:
     def test_transient_error_marks_flag(self, mock_langchain_llm, monkeypatch):
         monkeypatch.setattr(
             "agents.sorter.SorterAgent.classify_json",
-            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=None)),
+            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))),
         )
         updates = bg.classify_node(_base_state())
         assert updates["transient_error"] is True
@@ -134,7 +135,7 @@ class TestRetryClassifyNode:
     def test_transient_error_marks_flag(self, mock_langchain_llm, monkeypatch):
         monkeypatch.setattr(
             "agents.sorter.SorterAgent.classify_json",
-            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=None)),
+            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))),
         )
         updates = bg.retry_classify_node(_base_state())
         assert updates["transient_error"] is True
@@ -248,7 +249,7 @@ class TestExtractNode:
 
     def test_transient_error_marks_flag(self, monkeypatch):
         def _boom(*a, **k):
-            raise openai.APIConnectionError(request=None)
+            raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
         monkeypatch.setattr(bg, "_extract_contracts", _boom)
         updates = bg.extract_node(_base_state())
@@ -271,7 +272,7 @@ class TestRetryExtractNode:
 
     def test_transient_error_marks_flag(self, monkeypatch):
         def _boom(*a, **k):
-            raise openai.APIConnectionError(request=None)
+            raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
         monkeypatch.setattr(bg, "_extract_contracts", _boom)
         updates = bg.retry_extract_node(_base_state())
@@ -289,7 +290,7 @@ class TestRetryExtractNode:
         def _flaky(doc_text, pages=None, handoff_context=None):
             seen.append(handoff_context)
             if len(seen) == 1:
-                raise openai.APIConnectionError(request=None)
+                raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
             return {"parties": ["Acme"], "governing_law": "NY", "confidence": 0.93}
 
         monkeypatch.setattr(bg, "_extract_contracts", _flaky)
@@ -467,7 +468,7 @@ class TestBossEscalationNode:
 
         monkeypatch.setattr(
             "agents.boss.BossAgent.adjudicate",
-            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=None)),
+            lambda *a, **k: (_ for _ in ()).throw(openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))),
         )
         with patch.object(bg, "_fetch_matter_context", return_value=[]):
             updates = bg.boss_escalation_node(_base_state())
