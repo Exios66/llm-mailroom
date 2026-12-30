@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+import httpx
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent  # repo root
@@ -29,7 +30,7 @@ class TestBossGuardedNode:
             with patch("agents.boss.BossAgent.adjudicate") as adj:
                 import openai
 
-                adj.side_effect = openai.APIConnectionError(request=None)
+                adj.side_effect = openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
                 result = bg.boss_escalation_node(state)
         assert result["transient_error"] is True
         assert result["transient_retries_boss_escalation"] == 1
@@ -85,7 +86,7 @@ class TestClassifyFailureRoutesToReview:
         }
         import openai
 
-        with patch("agents.sorter.SorterAgent.classify_json", side_effect=openai.APIConnectionError(request=None)):
+        with patch("agents.sorter.SorterAgent.classify_json", side_effect=openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))):
             result = bg.classify_node(state)
         assert result["transient_error"] is True
         assert result["classification_attempts"] == 0  # no retry budget burned

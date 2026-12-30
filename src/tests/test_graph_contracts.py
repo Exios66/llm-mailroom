@@ -9,6 +9,7 @@ import json
 import sqlite3
 from copy import deepcopy
 
+import httpx
 import openai
 import pytest
 
@@ -113,7 +114,7 @@ def test_intake_to_archive_preserves_node_outputs_and_original_bytes(run_graph):
 
 def test_transient_classification_retries_keep_clean_text_and_attempt_budget(run_graph):
     success = deepcopy(run_graph.sorter.return_value)
-    run_graph.sorter.side_effect = [openai.APIConnectionError(request=None), success]
+    run_graph.sorter.side_effect = [openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid")), success]
     order, states, final, _ = run_graph()
     assert order == ["intake", "classify", "classify", "extract", "compile_report", "score_common", "score_contract", "catalog_write", "archive"]
     assert [c.args[0] for c in run_graph.sorter.call_args_list] == [CLEAN, CLEAN]

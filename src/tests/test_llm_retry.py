@@ -1,6 +1,7 @@
 import time
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 from openai import APIConnectionError, APITimeoutError, APIStatusError, BadRequestError, RateLimitError
 
@@ -20,7 +21,7 @@ class TestRetryChatCompletion:
 
         client = MagicMock()
         ok = object()
-        client.chat.completions.create.side_effect = [APIConnectionError(request=object()), ok]
+        client.chat.completions.create.side_effect = [APIConnectionError(request=httpx.Request("POST", "http://provider.invalid")), ok]
         result = retry_chat_completion(client, model="m", messages=[], max_attempts=3)
         assert result is ok
         assert client.chat.completions.create.call_count == 2
@@ -32,7 +33,7 @@ class TestRetryChatCompletion:
         client = MagicMock()
         ok = object()
         client.chat.completions.create.side_effect = [
-            APITimeoutError(request=object()),
+            APITimeoutError(request=httpx.Request("POST", "http://provider.invalid")),
             RateLimitError(
                 "rate limited",
                 response=_http_response(429),
@@ -102,7 +103,7 @@ class TestRetryChatCompletion:
         from llm.retry import retry_chat_completion
 
         client = MagicMock()
-        client.chat.completions.create.side_effect = APIConnectionError(request=object())
+        client.chat.completions.create.side_effect = APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
         with pytest.raises(APIConnectionError):
             retry_chat_completion(client, model="m", messages=[], max_attempts=3)
         assert client.chat.completions.create.call_count == 3
@@ -111,7 +112,7 @@ class TestRetryChatCompletion:
         monkeypatch.setattr("llm.retry.random.uniform", lambda a, b: 0.0)
         from llm.retry import retry_sleep_seconds
 
-        conn = APIConnectionError(request=object())
+        conn = APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
         rate = RateLimitError(
             "rate limited",
             response=_http_response(429),

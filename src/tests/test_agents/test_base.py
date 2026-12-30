@@ -1,3 +1,4 @@
+import httpx
 import pytest
 
 
@@ -193,7 +194,7 @@ class TestVendoredRetryContract:
             if calls["n"] < 3:
                 import openai
 
-                raise openai.APIConnectionError(request=None)
+                raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
             return "ok"
 
         monkeypatch.setattr(agent, "_check_deadline", lambda: None)
@@ -248,7 +249,7 @@ class TestVendoredRetryContract:
 
         def always_fail():
             calls["n"] += 1
-            raise openai.APIConnectionError(request=None)
+            raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
         monkeypatch.setattr(agent, "_check_deadline", lambda: None)
         delays = self._record_sleeps(monkeypatch)

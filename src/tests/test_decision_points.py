@@ -13,6 +13,7 @@ import threading
 import time
 from types import MappingProxyType
 
+import httpx
 import openai
 import pytest
 from structlog.testing import capture_logs
@@ -423,7 +424,7 @@ class TestConsult:
 
     @pytest.mark.parametrize(
         "exc",
-        [openai.APIConnectionError(request=None), openai.APITimeoutError(request=None)],
+        [openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid")), openai.APITimeoutError(request=httpx.Request("POST", "http://provider.invalid"))],
     )
     def test_transient_errors_are_unavailable(self, exc):
         def boom(i):
@@ -1190,7 +1191,7 @@ class TestCompiledGraph:
         decision_points(SLOT)
 
         def boom(i):
-            raise openai.APIConnectionError(request=None)
+            raise openai.APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
         dp.register_decision_point_backend("fake", boom)
         result = run_doc(temp_base_dir, mock_langchain_llm)

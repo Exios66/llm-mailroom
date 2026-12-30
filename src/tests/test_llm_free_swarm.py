@@ -6,6 +6,7 @@ pool. Paid models never rotate. Hermetic — no real network calls."""
 import time
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 from openai import APIConnectionError, RateLimitError
 
@@ -135,7 +136,7 @@ def test_no_rotation_on_connection_errors(no_sleep, swarm, monkeypatch):
                     class _Completions:
                         def create(self, **kwargs):
                             outer.calls.append(kwargs["model"])
-                            raise APIConnectionError(request=object())
+                            raise APIConnectionError(request=httpx.Request("POST", "http://provider.invalid"))
 
                     return _Completions()
 
