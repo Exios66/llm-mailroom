@@ -871,7 +871,7 @@ def render_metrics_markdown(report: dict) -> str:
         "`corporate_record` Hub official GT is still subclass-only; post-hoc "
         "schema labels parsed from the S-1/exhibit text are now scored. "
         "Insurance `determination_consistency` "
-        "is a registered scorer; CMS Hub GT is homogeneous (all-approved), so "
+        "is a registered scorer; CMS GT in mailroom-dataset is homogeneous (all-approved), so "
         "that extra is gated on Hub rows and exercised on the local contrast pack. "
         "Every live specialist has a dedicated scoring suite; merger shares the "
         "contracts *agent* but keeps its own MAUD suite.",

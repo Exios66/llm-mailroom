@@ -135,7 +135,7 @@ do not treat a missing key as 0.0.
 
 | Class | Gap | What mailroom does |
 | --- | --- | --- |
-| `insurance_claim` | CMS GT homogeneity (all-approved) | Gate Hub `determination_consistency` as a quality KPI; local contrast pack (approved/denied/partial) exercises the scorer |
+| `insurance_claim` | CMS GT homogeneity (all-approved in `mailroom-dataset`; 15 of 400 rows in the claims corpus are partial or denied since its v2.0) | Gate Hub `determination_consistency` as a quality KPI; local contrast pack (approved/denied/partial) exercises the scorer |
 | `corporate_record` | 39 Hub subclass rows; no *external* extraction benchmark | Post-hoc schema GT from exhibit text is scored on Hub rows (not claimed as CUAD-grade gold); local schema-complete pack remains the mock/check self-check |
 | `court_opinion` / `due_diligence` | retired from live mailroom | sorter emits `unknown` |
 
