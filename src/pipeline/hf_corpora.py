@@ -125,7 +125,12 @@ CORPORA: dict[str, dict[str, Any]] = {
     "cms-desynpuf-insurance-claims": {
         "slug": "cms-desynpuf-insurance-claims",
         "id": f"{ORG}/cms-desynpuf-insurance-claims",
-        "revision": "875da3aa1c4cf0220be7e3fe11e489ec7490e840",
+        # Hub tag v2.0 (2026-12-30): a new sample of 400 claims (359 train / 41 test),
+        # none of them in v1.0 or in mailroom-dataset, so scores do not compare across
+        # the pin change. Outcomes are 385 approved, 12 partial and 3 denied; v1.0
+        # labelled every claim approved, 4 of them wrongly. Previous pin: tag v1.0
+        # (commit 875da3aa1c4cf0220be7e3fe11e489ec7490e840).
+        "revision": "d5c93e68bd281e663fee0dbf9e0ee7e05194504d",
         "schema": None,
         "role": "insurance_claims",
         "pipeline": True,

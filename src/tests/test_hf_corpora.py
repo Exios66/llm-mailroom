@@ -95,6 +95,39 @@ def test_adapt_enron_and_cuad_rows():
     assert cuad["expected_subclass"] == "License_Agreements"
 
 
+@pytest.mark.parametrize(
+    ("statement", "outcome", "is_quality"),
+    [
+        ("APPROVED - this claim has been adjudicated and paid.", "approved", False),
+        ("PARTIAL - some service lines were not covered and were not paid.", "partial", True),
+        ("DENIED - no service line on this claim was covered or paid.", "denied", True),
+    ],
+)
+def test_claims_corpus_v2_outcomes_reach_the_expected_fields(statement, outcome, is_quality):
+    """v2.0 of the claims corpus is the first with partial and denied claims: each outcome
+    must become gold, and only the others count for determination_consistency."""
+    from observability.extraction_gt import build_expected_fields
+    from observability.honest_gaps import determination_consistency_is_quality
+    from scripts.run_hf_pilot import parse_hf_row
+
+    claims = resolve_corpus("claims")
+    assert claims["revision"] == "d5c93e68bd281e663fee0dbf9e0ee7e05194504d"  # Hub tag v2.0
+    row = {
+        "filename": "carrier:1.txt",
+        "metadata": {"expected_doc_type": "insurance_claim", "expected_subclass": "carrier"},
+        "doc_text": (
+            "MEDICARE SUMMARY NOTICE -- PHYSICIAN/SUPPLIER CLAIM (Part B)\nNotice ID: 1\n\n"
+            "ITEMIZED SERVICE LINES (1)\n"
+            "   1. HCPCS 99212   allowed $0.00   paid $0.00   [Non-covered care]\n\n"
+            "ADJUDICATION SUMMARY\n  Claim total paid by Medicare: $0.00\n\n"
+            f"COVERAGE DETERMINATION: {statement}\n  Stated outcome (verbatim): {outcome}\n"
+        ),
+    }
+    fields, _ = build_expected_fields(parse_hf_row(adapt_hub_row(row, claims)))
+    assert fields["coverage_determination"] == outcome
+    assert determination_consistency_is_quality(fields) is is_quality
+
+
 def test_set_active_corpus_roundtrip():
     try:
         assert set_active_corpus("claims")["slug"] == "cms-desynpuf-insurance-claims"

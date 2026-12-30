@@ -97,9 +97,10 @@ def insurance_determination_issues(extracted: dict | None) -> list[str]:
     """Local coverage_determination ↔ denial_reasons invariant.
 
     Not a substitute for the registered ``determination_consistency`` score.
-    CMS DE-SynPUF ground truth is all ``coverage_determination=approved``
-    with empty ``denial_reasons``, so Hub rows make that score degenerate
-    (always 1.0 on GT-shaped predictions). This helper flags internally
+    The CMS rows of ``mailroom-dataset`` are all ``coverage_determination=approved``
+    with empty ``denial_reasons``, so they make that score degenerate
+    (always 1.0 on GT-shaped predictions). The separate claims corpus has a few
+    partial and denied rows since its v2.0. This helper flags internally
     contradictory extracts for the extraction guard / trace metadata.
     """
     data = extracted or {}
