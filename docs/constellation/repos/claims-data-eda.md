@@ -20,7 +20,7 @@ Things worth knowing:
 
 - **Costs are heavy-tailed**, so the sampler buckets on log-cost and keeps at least 15% high-cost claims per type.
 - **Three of the source archives are no longer hosted by CMS** and were recovered from Internet Archive captures. Every ZIP is sha256-recorded in `data/raw/MANIFEST.json`.
-- **CMS ground truth is homogeneous** (claims are all approved), so `determination_consistency` is treated as a quality KPI rather than a discriminating benchmark. The canonical dataset adds other insurance sources (GNOTHEIA, BDR, INSURBIAS) for variety.
+- **CMS outcomes are almost all approved.** Every CMS row in `mailroom-dataset` is labelled approved, so `determination_consistency` does not count as a quality KPI on those rows; the dataset adds other insurance sources (GNOTHEIA, BDR, INSURBIAS) for variety. The separate claims corpus, `cms-desynpuf-insurance-claims`, has mixed outcomes since v2.0: 385 approved, 12 partial and 3 denied.
 
 ## Quick start
 
